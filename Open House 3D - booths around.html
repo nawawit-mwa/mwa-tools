@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open House 3 มิติ บูธรอบห้อง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: งานจริง ชัด อ่านเร็ว เหมือนแผ่นผังงานนิทรรศการที่ผู้จัดถือเดินดู
+   IDEA: แผ่นผังพื้นงาน exhibition พร้อม legend สีตามกลุ่มเนื้อหา
+   PICTURE: ตัวโมเดล 3 มิติเอง กินพื้นที่จอแรกเกือบทั้งหมด
+   COLOUR+TYPE: พื้นขาว หมึกน้ำเงินเข้ม สีกลุ่ม teal coral purple amber · IBM Plex Sans Thai
+   LAYOUT: โมเดลซ้าย แผงควบคุมขวา บนมือถือเรียง โมเดล > รายละเอียดบูธ > ตั้งค่า > รายการ */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11161a);--ink:light-dark(#13242e,#e7edf0);--mut:light-dark(#566670,#9fb0b9);--line:light-dark(#dde3e6,#2a353e);--card:light-dark(#f4f7f8,#182027);--sky:light-dark(#e6edf1,#1b252c);--acc:#d6127e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-size:15px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{padding:18px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between}
+.hd h1{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.1;font-weight:600;text-wrap:balance}
+.hd p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut)}
+.lg span{white-space:nowrap}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+<header class="hd">
+  <div>
+    <h1>ผังงาน Open House ลดน้ำสูญเสีย</h1>
+    <p>โมเดล 3 มิติ เวอร์ชันบูธรอบห้อง · ห้องใหญ่ 34 × 27 ม. · ห้องกระจก 9 × 27 ม.</p>
+  </div>
+  <div class="lg">
+    <span><i style="background:#1D9E75"></i>จากท่อประธานสู่ท่อจ่าย</span>
+    <span><i style="background:#D85A30"></i>ALC</span>
+    <span><i style="background:#7F77DD"></i>Asset Management</span>
+    <span><i style="background:#EF9F27"></i>Supplier</span>
+    <span><i style="background:#D4537E"></i>ลานจัดแสดงอุปกรณ์และนวัตกรรม</span>
+    <span><i style="background:#EF9F27;height:4px;vertical-align:3px"></i>เส้นทางเข้าชม</span>
+    <span><i style="background:#D85A30;height:4px;vertical-align:3px"></i>หลังฟังบรรยาย</span>
+  </div>
+</header>
+
+<style>
+.mn{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:0 max(4vw,16px) 20px}
+@media(min-width:960px){.mn{grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
+.mm{position:absolute;top:10px;right:10px;width:min(44%,260px);aspect-ratio:636/405;overflow:hidden;border-radius:10px;border:1px solid rgba(19,36,46,.25);background:#fff;display:none;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.mm img{position:absolute;inset:0;width:100%;height:100%}
+.you{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--acc);border:2px solid #fff;display:none;pointer-events:none}
+.you::after{content:"";position:absolute;left:9px;top:-1px;border-left:13px solid var(--acc);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.walk .mm,.walk .you{display:block}
+.fsb{position:absolute;left:10px;top:10px;z-index:2;min-height:40px;padding:0 12px;background:color-mix(in srgb,var(--bg) 90%,transparent)}
+.fsb[aria-pressed=true]{background:color-mix(in srgb,var(--bg) 90%,transparent);color:var(--ink);border-color:var(--line)}
+#sec:fullscreen{background:var(--bg);padding:8px;display:flex;flex-direction:column}
+#sec:fullscreen .fig{flex:1;height:auto;min-height:0}
+#sec:-webkit-full-screen{background:var(--bg);padding:8px;display:flex;flex-direction:column;width:100%;height:100%}
+#sec:-webkit-full-screen .fig{flex:1;height:auto;min-height:0}
+#sec.max{position:fixed;inset:0;z-index:100;height:100vh;height:100dvh;background:var(--bg);padding:8px;display:flex;flex-direction:column}
+#sec.max .fig{flex:1;height:auto;min-height:0}
+body.lock{overflow:hidden}
+.wh{position:absolute;left:10px;top:58px;max-width:50%;font-size:12px;color:var(--mut);display:none;pointer-events:none}
+.wh span{background:color-mix(in srgb,var(--bg) 85%,transparent);padding:4px 8px;border-radius:8px;display:inline-block}
+.walk .wh{display:block}.walk .hint{display:none}
+.pad{position:absolute;right:10px;bottom:10px;display:none;grid-template-columns:repeat(3,60px);grid-template-rows:60px 60px;gap:6px}
+.walk .pad{display:grid}
+.pad button{min-height:60px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;line-height:1;background:color-mix(in srgb,var(--bg) 90%,transparent);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.pad button small{font-size:11px;margin-top:4px;color:var(--mut)}
+.pad .f{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .b{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.tst{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(19,36,46,.88);color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.tst.on{opacity:1}
+.fig{position:relative;height:clamp(340px,64vh,680px);border-radius:14px;overflow:hidden;background:var(--sky)}
+.fig canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;display:block}
+.st{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;padding:20px;text-align:center}
+.hint{position:absolute;left:10px;right:10px;bottom:10px;font-size:12px;color:var(--mut);pointer-events:none}
+.hint span{background:color-mix(in srgb,var(--bg) 85%,transparent);padding:4px 8px;border-radius:8px;display:inline-block}
+.vw{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.vw::-webkit-scrollbar{display:none}
+.vw button{flex:none}
+</style>
+<main class="mn">
+<section id="sec">
+  <div class="fig" id="fig">
+    <button class="fsb" id="fsb" aria-pressed="false">⤢ เต็มจอ</button>
+    <div class="st" id="st">กำลังโหลดโมเดล 3 มิติ…</div>
+    <div class="hint"><span>ลากเพื่อหมุน · สองนิ้วหรือ scroll เพื่อซูม · แตะบูธเพื่อดูรายละเอียด</span></div>
+    <div class="wh"><span>ลากเพื่อมองรอบตัว · ปุ่มเดินหน้าและถอยหลังจะพาเดินตามเส้นทางสีส้ม</span></div>
+    <div class="mm" aria-hidden="true"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22636%22%20height%3D%22405%22%20viewBox%3D%2222%2042%20636%20405%22%20role%3D%22img%22%3E%3Ctitle%3E%E0%B8%9C%E0%B8%B1%E0%B8%87%E0%B8%87%E0%B8%B2%E0%B8%99%20Open%20House%20%E0%B9%80%E0%B8%A7%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%8A%E0%B8%B1%E0%B8%99%E0%B8%9A%E0%B8%B9%E0%B8%98%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B8%AB%E0%B9%89%E0%B8%AD%E0%B8%87%3C/title%3E%3Cdesc%3E%E0%B8%9C%E0%B8%B1%E0%B8%87%E0%B9%81%E0%B8%99%E0%B8%A7%E0%B8%99%E0%B8%AD%E0%B8%99%20%E0%B8%AB%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%81%209%20x%2027%20%E0%B9%80%E0%B8%A1%E0%B8%95%E0%B8%A3%E0%B8%94%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%8B%E0%B9%89%E0%B8%B2%E0%B8%A2%20%E0%B8%AB%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%8D%E0%B9%88%2034%20x%2027%20%E0%B9%80%E0%B8%A1%E0%B8%95%E0%B8%A3%20%E0%B9%80%E0%B8%A7%E0%B8%97%E0%B8%B5%E0%B8%94%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%82%E0%B8%A7%E0%B8%B2%20%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%99%E0%B8%B1%E0%B9%88%E0%B8%87%2050%20%E0%B8%97%E0%B8%B5%E0%B9%88%20%E0%B8%A5%E0%B8%B2%E0%B8%99%E0%B8%88%E0%B8%B1%E0%B8%94%E0%B9%81%E0%B8%AA%E0%B8%94%E0%B8%87%E0%B8%AD%E0%B8%B8%E0%B8%9B%E0%B8%81%E0%B8%A3%E0%B8%93%E0%B9%8C%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%99%E0%B8%A7%E0%B8%B1%E0%B8%95%E0%B8%81%E0%B8%A3%E0%B8%A3%E0%B8%A1%E0%B8%81%E0%B8%A5%E0%B8%B2%E0%B8%87%E0%B8%AB%E0%B9%89%E0%B8%AD%E0%B8%87%20%E0%B8%9A%E0%B8%B9%E0%B8%98%20supplier%20%E0%B8%94%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%9A%E0%B8%99%20%E0%B8%9A%E0%B8%B9%E0%B8%98%20%E0%B8%81%E0%B8%9B%E0%B8%99.%20%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B8%A5%E0%B8%B2%E0%B8%99%20%E0%B9%80%E0%B8%AA%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%94%E0%B8%B4%E0%B8%99%E0%B9%81%E0%B8%A5%E0%B8%B0%20legend%20%E0%B8%94%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%A5%E0%B9%88%E0%B8%B2%E0%B8%87%3C/desc%3E%0A%3Cdefs%3E%3Cmarker%20id%3D%22arrow%22%20viewBox%3D%220%200%2010%2010%22%20refX%3D%228%22%20refY%3D%225%22%20markerWidth%3D%226%22%20markerHeight%3D%226%22%20orient%3D%22auto-start-reverse%22%3E%3Cpath%20d%3D%22M2%201L8%205L2%209%22%20fill%3D%22none%22%20stroke%3D%22context-stroke%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/marker%3E%3Cpattern%20id%3D%22hatch%22%20width%3D%226%22%20height%3D%226%22%20patternUnits%3D%22userSpaceOnUse%22%20patternTransform%3D%22rotate%2845%29%22%3E%3Cline%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%226%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%221%22/%3E%3C/pattern%3E%3C/defs%3E%0A%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22680%22%20height%3D%22665%22%20rx%3D%2212%22%20fill%3D%22%23FFFFFF%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2294.8%22%20y%3D%2234%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%235F5E5A%22%3E%E0%B8%AB%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%81%209%20%C3%97%2027%20%E0%B8%A1.%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22404.4%22%20y%3D%2234%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%235F5E5A%22%3E%E0%B8%AB%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%8D%E0%B9%88%2034%20%C3%97%2027%20%E0%B8%A1.%3C/text%3E%0A%3Crect%20x%3D%2230.0%22%20y%3D%2250.0%22%20width%3D%22129.6%22%20height%3D%22388.8%22%20fill%3D%22none%22%20stroke%3D%22%232C2C2A%22%20stroke-width%3D%221.5%22/%3E%0A%3Crect%20x%3D%22159.6%22%20y%3D%2250.0%22%20width%3D%22489.6%22%20height%3D%22388.8%22%20fill%3D%22none%22%20stroke%3D%22%232C2C2A%22%20stroke-width%3D%222.2%22/%3E%0A%3Crect%20x%3D%22577.2%22%20y%3D%22172.4%22%20width%3D%2272.0%22%20height%3D%22144.0%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%0A%3Ctext%20font-size%3D%2214%22%20font-weight%3D%22600%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22613.2%22%20y%3D%22236%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B9%80%E0%B8%A7%E0%B8%97%E0%B8%B5%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22613.2%22%20y%3D%22256%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%235F5E5A%22%3E10%C3%975%20%E0%B8%A1.%3C/text%3E%0A%3Cg%20fill%3D%22%23378ADD%22%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22201.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22209.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22218.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22226.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22234.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22254.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22262.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22270.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22279.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22287.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22201.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22209.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22218.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22226.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22234.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22254.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22262.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22270.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22279.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22287.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22201.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22209.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22218.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22226.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22234.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22254.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22262.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22270.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22279.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22287.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22201.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22209.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22218.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22226.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22234.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22254.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22262.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22270.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22279.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22287.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22201.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22209.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22218.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22226.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22234.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22254.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22262.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22270.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22279.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22287.6%22%20r%3D%222.7%22/%3E%3C/g%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22518.2%22%20y%3D%22303.4%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%235F5E5A%22%3E50%20%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%99%E0%B8%B1%E0%B9%88%E0%B8%87%3C/text%3E%0A%3Crect%20x%3D%22339.6%22%20y%3D%22237.2%22%20width%3D%22124.8%22%20height%3D%2293.6%22%20rx%3D%228%22%20fill%3D%22%23FBEAF0%22%20stroke%3D%22%23993556%22%20stroke-width%3D%220.8%22%20stroke-dasharray%3D%225%204%22/%3E%0A%3Crect%20x%3D%22348.2%22%20y%3D%22245.8%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23F4C0D1%22%20stroke%3D%22%23993556%22%20stroke-width%3D%220.5%22/%3E%0A%3Crect%20x%3D%22439.0%22%20y%3D%22245.8%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23F4C0D1%22%20stroke%3D%22%23993556%22%20stroke-width%3D%220.5%22/%3E%0A%3Crect%20x%3D%22348.2%22%20y%3D%22304.9%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23F4C0D1%22%20stroke%3D%22%23993556%22%20stroke-width%3D%220.5%22/%3E%0A%3Crect%20x%3D%22439.0%22%20y%3D%22304.9%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23F4C0D1%22%20stroke%3D%22%23993556%22%20stroke-width%3D%220.5%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22402.0%22%20y%3D%22275%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%2372243E%22%3E%E0%B8%A5%E0%B8%B2%E0%B8%99%E0%B8%88%E0%B8%B1%E0%B8%94%E0%B9%81%E0%B8%AA%E0%B8%94%E0%B8%87%E0%B8%AD%E0%B8%B8%E0%B8%9B%E0%B8%81%E0%B8%A3%E0%B8%93%E0%B9%8C%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22402.0%22%20y%3D%22293%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%2372243E%22%3E%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%99%E0%B8%A7%E0%B8%B1%E0%B8%95%E0%B8%81%E0%B8%A3%E0%B8%A3%E0%B8%A1%3C/text%3E%0A%3Crect%20x%3D%22267.6%22%20y%3D%2251.0%22%20width%3D%22223.2%22%20height%3D%2242.2%22%20fill%3D%22url%28%23hatch%29%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.5%22/%3E%0A%3Crect%20x%3D%22440.4%22%20y%3D%2293.2%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAEEDA%22%20stroke%3D%22%23854F0B%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22462.0%22%20y%3D%22114.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23633806%22%3ES1%3C/text%3E%0A%3Crect%20x%3D%22397.2%22%20y%3D%2293.2%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAEEDA%22%20stroke%3D%22%23854F0B%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22418.8%22%20y%3D%22114.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23633806%22%3ES2%3C/text%3E%0A%3Crect%20x%3D%22354.0%22%20y%3D%2293.2%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAEEDA%22%20stroke%3D%22%23854F0B%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22375.6%22%20y%3D%22114.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23633806%22%3ES3%3C/text%3E%0A%3Crect%20x%3D%22310.8%22%20y%3D%2293.2%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAEEDA%22%20stroke%3D%22%23854F0B%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22332.4%22%20y%3D%22114.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23633806%22%3ES4%3C/text%3E%0A%3Crect%20x%3D%22267.6%22%20y%3D%2293.2%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAEEDA%22%20stroke%3D%22%23854F0B%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22289.2%22%20y%3D%22114.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23633806%22%3ES5%3C/text%3E%0A%3Crect%20x%3D%22435.6%22%20y%3D%22165.2%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23EEEDFE%22%20stroke%3D%22%23534AB7%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22457.2%22%20y%3D%22186.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%233C3489%22%3E7ii%3C/text%3E%0A%3Crect%20x%3D%22308.4%22%20y%3D%22165.2%22%20width%3D%22127.3%22%20height%3D%2243.2%22%20fill%3D%22%23EEEDFE%22%20stroke%3D%22%23534AB7%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22372.0%22%20y%3D%22186.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%233C3489%22%3E7i%20Asset%20%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%88%E0%B9%88%E0%B8%B2%E0%B8%A2%3C/text%3E%0A%3Crect%20x%3D%22260.4%22%20y%3D%22165.2%22%20width%3D%2243.2%22%20height%3D%22129.6%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22282.0%22%20y%3D%22230.0%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23085041%22%3E5e%3C/text%3E%0A%3Crect%20x%3D%22260.4%22%20y%3D%22294.8%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22282.0%22%20y%3D%22316.4%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23085041%22%3E5f%3C/text%3E%0A%3Crect%20x%3D%22159.6%22%20y%3D%22136.4%22%20width%3D%2243.2%22%20height%3D%22129.6%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22181.2%22%20y%3D%22201.2%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23085041%22%3E5c%3C/text%3E%0A%3Crect%20x%3D%22159.6%22%20y%3D%22266.0%22%20width%3D%2243.2%22%20height%3D%22129.6%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22181.2%22%20y%3D%22330.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23085041%22%3E5d%3C/text%3E%0A%3Crect%20x%3D%22159.6%22%20y%3D%22395.6%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22181.2%22%20y%3D%22417.2%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23085041%22%3E5g%3C/text%3E%0A%3Crect%20x%3D%22202.8%22%20y%3D%22395.6%22%20width%3D%22129.6%22%20height%3D%2243.2%22%20fill%3D%22%23FAECE7%22%20stroke%3D%22%23993C1D%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22267.6%22%20y%3D%22417.2%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23712B13%22%3E6a%20Leak%20Detection%3C/text%3E%0A%3Crect%20x%3D%22332.4%22%20y%3D%22395.6%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAECE7%22%20stroke%3D%22%23993C1D%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22354.0%22%20y%3D%22417.2%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23712B13%22%3E6b%3C/text%3E%0A%3Crect%20x%3D%22375.6%22%20y%3D%22395.6%22%20width%3D%22129.6%22%20height%3D%2243.2%22%20fill%3D%22%23FAECE7%22%20stroke%3D%22%23993C1D%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22440.4%22%20y%3D%22417.2%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23712B13%22%3E6c%20Leak%20Repair%3C/text%3E%0A%3Crect%20x%3D%22505.2%22%20y%3D%22395.6%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAECE7%22%20stroke%3D%22%23993C1D%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22526.8%22%20y%3D%22417.2%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23712B13%22%3E6d%3C/text%3E%0A%3Crect%20x%3D%2258.8%22%20y%3D%2254.8%22%20width%3D%2296.0%22%20height%3D%22117.6%22%20rx%3D%226%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.8%22%20stroke-dasharray%3D%225%204%22/%3E%0A%3Crect%20x%3D%2278.0%22%20y%3D%2251.0%22%20width%3D%2260.0%22%20height%3D%225%22%20fill%3D%22%232C2C2A%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2264%22%20y%3D%2278%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23085041%22%3E5a%20%E0%B8%9E%E0%B8%B7%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%20brief%3C/text%3E%0A%3Crect%20x%3D%22149.5%22%20y%3D%22186.8%22%20width%3D%2210.1%22%20height%3D%2293.6%22%20fill%3D%22%232C2C2A%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22144%22%20y%3D%22236%22%20text-anchor%3D%22end%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5b%3C/text%3E%0A%3Crect%20x%3D%2248%22%20y%3D%22205%22%20width%3D%2248%22%20height%3D%2210%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%3Crect%20x%3D%2258%22%20y%3D%22221%22%20width%3D%2228%22%20height%3D%2212%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%3Crect%20x%3D%2248%22%20y%3D%22239%22%20width%3D%2248%22%20height%3D%2210%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%0A%3Crect%20x%3D%2248%22%20y%3D%22262%22%20width%3D%2248%22%20height%3D%2210%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%3Crect%20x%3D%2258%22%20y%3D%22278%22%20width%3D%2228%22%20height%3D%2212%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%3Crect%20x%3D%2248%22%20y%3D%22296%22%20width%3D%2248%22%20height%3D%2210%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2244%22%20y%3D%22330%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%235F5E5A%22%3E%E0%B9%82%E0%B8%8B%E0%B8%9F%E0%B8%B2%E0%B8%99%E0%B8%B1%E0%B9%88%E0%B8%87%E0%B8%9E%E0%B8%B1%E0%B8%81%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22117.6%22%20y%3D%22456%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%235F5E5A%22%3E%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%82%E0%B9%89%E0%B8%B2%3C/text%3E%0A%3Cg%20stroke%3D%22%23378ADD%22%20stroke-width%3D%225%22%3E%3Cline%20x1%3D%22159.6%22%20y1%3D%2293.2%22%20x2%3D%22159.6%22%20y2%3D%22114.8%22/%3E%3Cline%20x1%3D%22104.4%22%20y1%3D%22438.8%22%20x2%3D%22130.8%22%20y2%3D%22438.8%22/%3E%3Cline%20x1%3D%2230.0%22%20y1%3D%22222.8%22%20x2%3D%2230.0%22%20y2%3D%22251.6%22/%3E%3Cline%20x1%3D%22575.8%22%20y1%3D%2250.0%22%20x2%3D%22601.7%22%20y2%3D%2250.0%22/%3E%3Cline%20x1%3D%22580.1%22%20y1%3D%22438.8%22%20x2%3D%22606.0%22%20y2%3D%22438.8%22/%3E%3C/g%3E%0A%3Cpath%20d%3D%22M117.6%20436.4%20L117.6%20104.0%20L231.6%20104.0%20L231.6%20366.8%20L321.6%20366.8%20L321.6%20222.8%20L483.6%20222.8%22%20fill%3D%22none%22%20stroke%3D%22%23EF9F27%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url%28%23arrow%29%22/%3E%0A%3Cpath%20d%3D%22M517.2%20194.0%20L517.2%20150.8%20L253.2%20150.8%22%20fill%3D%22none%22%20stroke%3D%22%23D85A30%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%227%204%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url%28%23arrow%29%22/%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22472%22%20width%3D%2218%22%20height%3D%2212%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22478%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5%20%E0%B8%88%E0%B8%B2%E0%B8%81%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%AA%E0%B8%B9%E0%B9%88%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%88%E0%B9%88%E0%B8%B2%E0%B8%A2%3C/text%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22493%22%20width%3D%2218%22%20height%3D%2212%22%20fill%3D%22%23FAECE7%22%20stroke%3D%22%23993C1D%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22499%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E6%20ALC%3C/text%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22514%22%20width%3D%2218%22%20height%3D%2212%22%20fill%3D%22%23EEEDFE%22%20stroke%3D%22%23534AB7%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22520%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E7%20Asset%20Management%3C/text%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22535%22%20width%3D%2218%22%20height%3D%2212%22%20fill%3D%22%23FAEEDA%22%20stroke%3D%22%23854F0B%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22541%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3ES%20%E0%B8%9A%E0%B8%B9%E0%B8%98%20supplier%203%C3%973%3C/text%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22556%22%20width%3D%2218%22%20height%3D%2212%22%20fill%3D%22%23FBEAF0%22%20stroke%3D%22%23993556%22%20stroke-width%3D%220.6%22%20stroke-dasharray%3D%223%202%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22562%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B8%A5%E0%B8%B2%E0%B8%99%E0%B8%88%E0%B8%B1%E0%B8%94%E0%B9%81%E0%B8%AA%E0%B8%94%E0%B8%87%E0%B8%AD%E0%B8%B8%E0%B8%9B%E0%B8%81%E0%B8%A3%E0%B8%93%E0%B9%8C%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%99%E0%B8%A7%E0%B8%B1%E0%B8%95%E0%B8%81%E0%B8%A3%E0%B8%A3%E0%B8%A1%3C/text%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22577%22%20width%3D%2218%22%20height%3D%2212%22%20fill%3D%22url%28%23hatch%29%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22583%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87%E0%B8%9A%E0%B8%B9%E0%B8%98%20supplier%3C/text%3E%0A%3Cline%20x1%3D%2230%22%20y1%3D%22604%22%20x2%3D%2248%22%20y2%3D%22604%22%20stroke%3D%22%23EF9F27%22%20stroke-width%3D%223%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22604%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B9%80%E0%B8%AA%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%8A%E0%B8%A1%20%E0%B8%96%E0%B8%B6%E0%B8%87%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%99%E0%B8%B1%E0%B9%88%E0%B8%87%3C/text%3E%0A%3Cline%20x1%3D%2230%22%20y1%3D%22625%22%20x2%3D%2248%22%20y2%3D%22625%22%20stroke%3D%22%23D85A30%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%226%203%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22625%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87%E0%B8%9F%E0%B8%B1%E0%B8%87%E0%B8%9A%E0%B8%A3%E0%B8%A3%E0%B8%A2%E0%B8%B2%E0%B8%A2%20%E0%B8%9C%E0%B9%88%E0%B8%B2%E0%B8%99%20supplier%3C/text%3E%0A%3Cline%20x1%3D%2230%22%20y1%3D%22646%22%20x2%3D%2248%22%20y2%3D%22646%22%20stroke%3D%22%23378ADD%22%20stroke-width%3D%225%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22646%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%95%E0%B8%B9%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B9%83%E0%B8%8A%E0%B9%89%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22478%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5a%20%E0%B8%9E%E0%B8%B7%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%20brief%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22499%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5b%20%E0%B8%9A%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94%20%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%84%E0%B8%B7%E0%B8%AD%E0%B9%83%E0%B8%84%E0%B8%A3%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22520%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5c%20F%26amp%3BP%20/%20Smart%20Map%20%283%C3%979%29%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22541%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5d%20Apparent%20Loss%20%2B%20%E0%B8%9D%E0%B8%A1%E0%B8%99.%20%283%C3%979%29%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22562%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5e%20WLMA%20%283%C3%979%29%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22583%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5f%20Booster%20pump%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22604%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5g%20Mobile%20pressure%20sensor%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22625%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E6a%20Leak%20Detection%20%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%88%E0%B9%88%E0%B8%B2%E0%B8%A2%20%283%C3%979%29%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22472%22%20y%3D%22478%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E6b%20%E0%B8%AB%E0%B8%B8%E0%B9%88%E0%B8%99%E0%B8%A2%E0%B8%99%E0%B8%95%E0%B9%8C%E0%B8%AB%E0%B8%B2%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%A3%E0%B8%B1%E0%B9%88%E0%B8%A7%20%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22472%22%20y%3D%22499%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E6c%20Leak%20Repair%20%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%88%E0%B9%88%E0%B8%B2%E0%B8%A2%20%283%C3%979%29%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22472%22%20y%3D%22520%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E6d%20Internal%20Seal%20/%20CP%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22472%22%20y%3D%22541%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E7i%20Asset%20%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%88%E0%B9%88%E0%B8%B2%E0%B8%A2%20%283%C3%979%29%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22472%22%20y%3D%22562%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E7ii%20Smart%20Grid%20%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22472%22%20y%3D%22604%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B8%9A%E0%B8%B9%E0%B8%98%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%B8%E0%B8%82%E0%B8%99%E0%B8%B2%E0%B8%94%20%3D%203%C3%973%3C/text%3E%0A%3C/svg%3E" alt=""><span class="you" id="you1"></span></div>
+    <div class="pad" role="group" aria-label="ปุ่มเดินชมงาน">
+      <button class="f" data-a="F" aria-label="เดินหน้า 4 ม.">↑<small>เดินหน้า</small></button>
+      <button class="l" data-a="L" aria-label="หันซ้าย">↶<small>หันซ้าย</small></button>
+      <button class="b" data-a="B" aria-label="ถอยหลัง 1 ก้าว">↓<small>ถอยหลัง</small></button>
+      <button class="r" data-a="R" aria-label="หันขวา">↷<small>หันขวา</small></button>
+    </div>
+    <div class="tst" id="tst" role="status"></div>
+  </div>
+  <div class="vw" id="vw" role="group" aria-label="มุมมอง">
+    <button data-v="iso" aria-pressed="true">ภาพรวม</button>
+    <button data-v="top" aria-pressed="false">มุมบน</button>
+    <button data-v="eye" aria-pressed="false">มุมคนเดินเข้างาน</button>
+    <button data-v="stage" aria-pressed="false">มุมจากเวที</button>
+    <button data-v="glass" aria-pressed="false">ห้องกระจก</button>
+  </div>
+</section>
+
+<style>
+.pn{display:flex;flex-direction:column;gap:14px}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.cd h2{margin:0 0 8px;font-size:15px;font-weight:600}
+.cd h2+.seg{margin-bottom:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.info .id{display:inline-block;font-weight:600;border-radius:8px;padding:2px 10px;font-size:14px;margin-right:8px}
+.info .zn{font-size:13px;color:var(--mut)}
+.info h3{margin:8px 0 2px;font-size:19px;line-height:1.3;font-weight:600}
+.info p{margin:2px 0;color:var(--mut);font-size:14px}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 12px;font-size:14px}
+.info dt{color:var(--mut)}.info dd{margin:0}
+.ls{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.ls button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;background:transparent;border-color:transparent;padding:0 8px}
+.ls button:hover{background:var(--bg)}
+.ls i{width:10px;height:10px;border-radius:3px;flex:none}
+.ls b{min-width:2.4em;font-weight:600}
+.ls span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ls small{color:var(--mut);margin-left:auto;white-space:nowrap;padding-left:8px}
+.note{font-size:13px;color:var(--mut);margin:0}
+.ov{position:relative;cursor:crosshair;border-radius:8px;overflow:hidden;background:#fff}
+.ov img{display:block;width:100%;height:auto}
+</style>
+<aside class="pn">
+  <div class="cd">
+    <h2>ผังภาพรวม</h2>
+    <div class="ov" id="ov"><img id="ovi" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22680%22%20height%3D%22665%22%20viewBox%3D%220%200%20680%20665%22%20role%3D%22img%22%3E%3Ctitle%3E%E0%B8%9C%E0%B8%B1%E0%B8%87%E0%B8%87%E0%B8%B2%E0%B8%99%20Open%20House%20%E0%B9%80%E0%B8%A7%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%8A%E0%B8%B1%E0%B8%99%E0%B8%9A%E0%B8%B9%E0%B8%98%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B8%AB%E0%B9%89%E0%B8%AD%E0%B8%87%3C/title%3E%3Cdesc%3E%E0%B8%9C%E0%B8%B1%E0%B8%87%E0%B9%81%E0%B8%99%E0%B8%A7%E0%B8%99%E0%B8%AD%E0%B8%99%20%E0%B8%AB%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%81%209%20x%2027%20%E0%B9%80%E0%B8%A1%E0%B8%95%E0%B8%A3%E0%B8%94%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%8B%E0%B9%89%E0%B8%B2%E0%B8%A2%20%E0%B8%AB%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%8D%E0%B9%88%2034%20x%2027%20%E0%B9%80%E0%B8%A1%E0%B8%95%E0%B8%A3%20%E0%B9%80%E0%B8%A7%E0%B8%97%E0%B8%B5%E0%B8%94%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%82%E0%B8%A7%E0%B8%B2%20%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%99%E0%B8%B1%E0%B9%88%E0%B8%87%2050%20%E0%B8%97%E0%B8%B5%E0%B9%88%20%E0%B8%A5%E0%B8%B2%E0%B8%99%E0%B8%88%E0%B8%B1%E0%B8%94%E0%B9%81%E0%B8%AA%E0%B8%94%E0%B8%87%E0%B8%AD%E0%B8%B8%E0%B8%9B%E0%B8%81%E0%B8%A3%E0%B8%93%E0%B9%8C%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%99%E0%B8%A7%E0%B8%B1%E0%B8%95%E0%B8%81%E0%B8%A3%E0%B8%A3%E0%B8%A1%E0%B8%81%E0%B8%A5%E0%B8%B2%E0%B8%87%E0%B8%AB%E0%B9%89%E0%B8%AD%E0%B8%87%20%E0%B8%9A%E0%B8%B9%E0%B8%98%20supplier%20%E0%B8%94%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%9A%E0%B8%99%20%E0%B8%9A%E0%B8%B9%E0%B8%98%20%E0%B8%81%E0%B8%9B%E0%B8%99.%20%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B8%A5%E0%B8%B2%E0%B8%99%20%E0%B9%80%E0%B8%AA%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%94%E0%B8%B4%E0%B8%99%E0%B9%81%E0%B8%A5%E0%B8%B0%20legend%20%E0%B8%94%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%A5%E0%B9%88%E0%B8%B2%E0%B8%87%3C/desc%3E%0A%3Cdefs%3E%3Cmarker%20id%3D%22arrow%22%20viewBox%3D%220%200%2010%2010%22%20refX%3D%228%22%20refY%3D%225%22%20markerWidth%3D%226%22%20markerHeight%3D%226%22%20orient%3D%22auto-start-reverse%22%3E%3Cpath%20d%3D%22M2%201L8%205L2%209%22%20fill%3D%22none%22%20stroke%3D%22context-stroke%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/marker%3E%3Cpattern%20id%3D%22hatch%22%20width%3D%226%22%20height%3D%226%22%20patternUnits%3D%22userSpaceOnUse%22%20patternTransform%3D%22rotate%2845%29%22%3E%3Cline%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%226%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%221%22/%3E%3C/pattern%3E%3C/defs%3E%0A%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22680%22%20height%3D%22665%22%20rx%3D%2212%22%20fill%3D%22%23FFFFFF%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2294.8%22%20y%3D%2234%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%235F5E5A%22%3E%E0%B8%AB%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%81%209%20%C3%97%2027%20%E0%B8%A1.%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22404.4%22%20y%3D%2234%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%235F5E5A%22%3E%E0%B8%AB%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%8D%E0%B9%88%2034%20%C3%97%2027%20%E0%B8%A1.%3C/text%3E%0A%3Crect%20x%3D%2230.0%22%20y%3D%2250.0%22%20width%3D%22129.6%22%20height%3D%22388.8%22%20fill%3D%22none%22%20stroke%3D%22%232C2C2A%22%20stroke-width%3D%221.5%22/%3E%0A%3Crect%20x%3D%22159.6%22%20y%3D%2250.0%22%20width%3D%22489.6%22%20height%3D%22388.8%22%20fill%3D%22none%22%20stroke%3D%22%232C2C2A%22%20stroke-width%3D%222.2%22/%3E%0A%3Crect%20x%3D%22577.2%22%20y%3D%22172.4%22%20width%3D%2272.0%22%20height%3D%22144.0%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%0A%3Ctext%20font-size%3D%2214%22%20font-weight%3D%22600%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22613.2%22%20y%3D%22236%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B9%80%E0%B8%A7%E0%B8%97%E0%B8%B5%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22613.2%22%20y%3D%22256%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%235F5E5A%22%3E10%C3%975%20%E0%B8%A1.%3C/text%3E%0A%3Cg%20fill%3D%22%23378ADD%22%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22201.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22209.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22218.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22226.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22234.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22254.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22262.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22270.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22279.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22542.4%22%20cy%3D%22287.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22201.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22209.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22218.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22226.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22234.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22254.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22262.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22270.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22279.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22530.4%22%20cy%3D%22287.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22201.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22209.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22218.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22226.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22234.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22254.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22262.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22270.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22279.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%22287.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22201.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22209.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22218.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22226.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22234.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22254.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22262.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22270.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22279.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22506.4%22%20cy%3D%22287.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22201.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22209.6%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22218.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22226.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22234.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22254.0%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22262.4%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22270.8%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22279.2%22%20r%3D%222.7%22/%3E%3Ccircle%20cx%3D%22494.4%22%20cy%3D%22287.6%22%20r%3D%222.7%22/%3E%3C/g%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22518.2%22%20y%3D%22303.4%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%235F5E5A%22%3E50%20%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%99%E0%B8%B1%E0%B9%88%E0%B8%87%3C/text%3E%0A%3Crect%20x%3D%22339.6%22%20y%3D%22237.2%22%20width%3D%22124.8%22%20height%3D%2293.6%22%20rx%3D%228%22%20fill%3D%22%23FBEAF0%22%20stroke%3D%22%23993556%22%20stroke-width%3D%220.8%22%20stroke-dasharray%3D%225%204%22/%3E%0A%3Crect%20x%3D%22348.2%22%20y%3D%22245.8%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23F4C0D1%22%20stroke%3D%22%23993556%22%20stroke-width%3D%220.5%22/%3E%0A%3Crect%20x%3D%22439.0%22%20y%3D%22245.8%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23F4C0D1%22%20stroke%3D%22%23993556%22%20stroke-width%3D%220.5%22/%3E%0A%3Crect%20x%3D%22348.2%22%20y%3D%22304.9%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23F4C0D1%22%20stroke%3D%22%23993556%22%20stroke-width%3D%220.5%22/%3E%0A%3Crect%20x%3D%22439.0%22%20y%3D%22304.9%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23F4C0D1%22%20stroke%3D%22%23993556%22%20stroke-width%3D%220.5%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22402.0%22%20y%3D%22275%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%2372243E%22%3E%E0%B8%A5%E0%B8%B2%E0%B8%99%E0%B8%88%E0%B8%B1%E0%B8%94%E0%B9%81%E0%B8%AA%E0%B8%94%E0%B8%87%E0%B8%AD%E0%B8%B8%E0%B8%9B%E0%B8%81%E0%B8%A3%E0%B8%93%E0%B9%8C%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22402.0%22%20y%3D%22293%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%2372243E%22%3E%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%99%E0%B8%A7%E0%B8%B1%E0%B8%95%E0%B8%81%E0%B8%A3%E0%B8%A3%E0%B8%A1%3C/text%3E%0A%3Crect%20x%3D%22267.6%22%20y%3D%2251.0%22%20width%3D%22223.2%22%20height%3D%2242.2%22%20fill%3D%22url%28%23hatch%29%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.5%22/%3E%0A%3Crect%20x%3D%22440.4%22%20y%3D%2293.2%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAEEDA%22%20stroke%3D%22%23854F0B%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22462.0%22%20y%3D%22114.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23633806%22%3ES1%3C/text%3E%0A%3Crect%20x%3D%22397.2%22%20y%3D%2293.2%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAEEDA%22%20stroke%3D%22%23854F0B%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22418.8%22%20y%3D%22114.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23633806%22%3ES2%3C/text%3E%0A%3Crect%20x%3D%22354.0%22%20y%3D%2293.2%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAEEDA%22%20stroke%3D%22%23854F0B%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22375.6%22%20y%3D%22114.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23633806%22%3ES3%3C/text%3E%0A%3Crect%20x%3D%22310.8%22%20y%3D%2293.2%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAEEDA%22%20stroke%3D%22%23854F0B%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22332.4%22%20y%3D%22114.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23633806%22%3ES4%3C/text%3E%0A%3Crect%20x%3D%22267.6%22%20y%3D%2293.2%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAEEDA%22%20stroke%3D%22%23854F0B%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22289.2%22%20y%3D%22114.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23633806%22%3ES5%3C/text%3E%0A%3Crect%20x%3D%22435.6%22%20y%3D%22165.2%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23EEEDFE%22%20stroke%3D%22%23534AB7%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22457.2%22%20y%3D%22186.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%233C3489%22%3E7ii%3C/text%3E%0A%3Crect%20x%3D%22308.4%22%20y%3D%22165.2%22%20width%3D%22127.3%22%20height%3D%2243.2%22%20fill%3D%22%23EEEDFE%22%20stroke%3D%22%23534AB7%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22372.0%22%20y%3D%22186.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%233C3489%22%3E7i%20Asset%20%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%88%E0%B9%88%E0%B8%B2%E0%B8%A2%3C/text%3E%0A%3Crect%20x%3D%22260.4%22%20y%3D%22165.2%22%20width%3D%2243.2%22%20height%3D%22129.6%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22282.0%22%20y%3D%22230.0%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23085041%22%3E5e%3C/text%3E%0A%3Crect%20x%3D%22260.4%22%20y%3D%22294.8%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22282.0%22%20y%3D%22316.4%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23085041%22%3E5f%3C/text%3E%0A%3Crect%20x%3D%22159.6%22%20y%3D%22136.4%22%20width%3D%2243.2%22%20height%3D%22129.6%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22181.2%22%20y%3D%22201.2%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23085041%22%3E5c%3C/text%3E%0A%3Crect%20x%3D%22159.6%22%20y%3D%22266.0%22%20width%3D%2243.2%22%20height%3D%22129.6%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22181.2%22%20y%3D%22330.8%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23085041%22%3E5d%3C/text%3E%0A%3Crect%20x%3D%22159.6%22%20y%3D%22395.6%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22181.2%22%20y%3D%22417.2%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23085041%22%3E5g%3C/text%3E%0A%3Crect%20x%3D%22202.8%22%20y%3D%22395.6%22%20width%3D%22129.6%22%20height%3D%2243.2%22%20fill%3D%22%23FAECE7%22%20stroke%3D%22%23993C1D%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22267.6%22%20y%3D%22417.2%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23712B13%22%3E6a%20Leak%20Detection%3C/text%3E%0A%3Crect%20x%3D%22332.4%22%20y%3D%22395.6%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAECE7%22%20stroke%3D%22%23993C1D%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22354.0%22%20y%3D%22417.2%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23712B13%22%3E6b%3C/text%3E%0A%3Crect%20x%3D%22375.6%22%20y%3D%22395.6%22%20width%3D%22129.6%22%20height%3D%2243.2%22%20fill%3D%22%23FAECE7%22%20stroke%3D%22%23993C1D%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22440.4%22%20y%3D%22417.2%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23712B13%22%3E6c%20Leak%20Repair%3C/text%3E%0A%3Crect%20x%3D%22505.2%22%20y%3D%22395.6%22%20width%3D%2243.2%22%20height%3D%2243.2%22%20fill%3D%22%23FAECE7%22%20stroke%3D%22%23993C1D%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22526.8%22%20y%3D%22417.2%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23712B13%22%3E6d%3C/text%3E%0A%3Crect%20x%3D%2258.8%22%20y%3D%2254.8%22%20width%3D%2296.0%22%20height%3D%22117.6%22%20rx%3D%226%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.8%22%20stroke-dasharray%3D%225%204%22/%3E%0A%3Crect%20x%3D%2278.0%22%20y%3D%2251.0%22%20width%3D%2260.0%22%20height%3D%225%22%20fill%3D%22%232C2C2A%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2264%22%20y%3D%2278%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%23085041%22%3E5a%20%E0%B8%9E%E0%B8%B7%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%20brief%3C/text%3E%0A%3Crect%20x%3D%22149.5%22%20y%3D%22186.8%22%20width%3D%2210.1%22%20height%3D%2293.6%22%20fill%3D%22%232C2C2A%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22144%22%20y%3D%22236%22%20text-anchor%3D%22end%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5b%3C/text%3E%0A%3Crect%20x%3D%2248%22%20y%3D%22205%22%20width%3D%2248%22%20height%3D%2210%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%3Crect%20x%3D%2258%22%20y%3D%22221%22%20width%3D%2228%22%20height%3D%2212%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%3Crect%20x%3D%2248%22%20y%3D%22239%22%20width%3D%2248%22%20height%3D%2210%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%0A%3Crect%20x%3D%2248%22%20y%3D%22262%22%20width%3D%2248%22%20height%3D%2210%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%3Crect%20x%3D%2258%22%20y%3D%22278%22%20width%3D%2228%22%20height%3D%2212%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%3Crect%20x%3D%2248%22%20y%3D%22296%22%20width%3D%2248%22%20height%3D%2210%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.8%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2244%22%20y%3D%22330%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%235F5E5A%22%3E%E0%B9%82%E0%B8%8B%E0%B8%9F%E0%B8%B2%E0%B8%99%E0%B8%B1%E0%B9%88%E0%B8%87%E0%B8%9E%E0%B8%B1%E0%B8%81%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22117.6%22%20y%3D%22456%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%235F5E5A%22%3E%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%82%E0%B9%89%E0%B8%B2%3C/text%3E%0A%3Cg%20stroke%3D%22%23378ADD%22%20stroke-width%3D%225%22%3E%3Cline%20x1%3D%22159.6%22%20y1%3D%2293.2%22%20x2%3D%22159.6%22%20y2%3D%22114.8%22/%3E%3Cline%20x1%3D%22104.4%22%20y1%3D%22438.8%22%20x2%3D%22130.8%22%20y2%3D%22438.8%22/%3E%3Cline%20x1%3D%2230.0%22%20y1%3D%22222.8%22%20x2%3D%2230.0%22%20y2%3D%22251.6%22/%3E%3Cline%20x1%3D%22575.8%22%20y1%3D%2250.0%22%20x2%3D%22601.7%22%20y2%3D%2250.0%22/%3E%3Cline%20x1%3D%22580.1%22%20y1%3D%22438.8%22%20x2%3D%22606.0%22%20y2%3D%22438.8%22/%3E%3C/g%3E%0A%3Cpath%20d%3D%22M117.6%20436.4%20L117.6%20104.0%20L231.6%20104.0%20L231.6%20366.8%20L321.6%20366.8%20L321.6%20222.8%20L483.6%20222.8%22%20fill%3D%22none%22%20stroke%3D%22%23EF9F27%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url%28%23arrow%29%22/%3E%0A%3Cpath%20d%3D%22M517.2%20194.0%20L517.2%20150.8%20L253.2%20150.8%22%20fill%3D%22none%22%20stroke%3D%22%23D85A30%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%227%204%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url%28%23arrow%29%22/%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22472%22%20width%3D%2218%22%20height%3D%2212%22%20fill%3D%22%23E1F5EE%22%20stroke%3D%22%230F6E56%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22478%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5%20%E0%B8%88%E0%B8%B2%E0%B8%81%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%AA%E0%B8%B9%E0%B9%88%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%88%E0%B9%88%E0%B8%B2%E0%B8%A2%3C/text%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22493%22%20width%3D%2218%22%20height%3D%2212%22%20fill%3D%22%23FAECE7%22%20stroke%3D%22%23993C1D%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22499%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E6%20ALC%3C/text%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22514%22%20width%3D%2218%22%20height%3D%2212%22%20fill%3D%22%23EEEDFE%22%20stroke%3D%22%23534AB7%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22520%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E7%20Asset%20Management%3C/text%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22535%22%20width%3D%2218%22%20height%3D%2212%22%20fill%3D%22%23FAEEDA%22%20stroke%3D%22%23854F0B%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22541%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3ES%20%E0%B8%9A%E0%B8%B9%E0%B8%98%20supplier%203%C3%973%3C/text%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22556%22%20width%3D%2218%22%20height%3D%2212%22%20fill%3D%22%23FBEAF0%22%20stroke%3D%22%23993556%22%20stroke-width%3D%220.6%22%20stroke-dasharray%3D%223%202%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22562%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B8%A5%E0%B8%B2%E0%B8%99%E0%B8%88%E0%B8%B1%E0%B8%94%E0%B9%81%E0%B8%AA%E0%B8%94%E0%B8%87%E0%B8%AD%E0%B8%B8%E0%B8%9B%E0%B8%81%E0%B8%A3%E0%B8%93%E0%B9%8C%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%99%E0%B8%A7%E0%B8%B1%E0%B8%95%E0%B8%81%E0%B8%A3%E0%B8%A3%E0%B8%A1%3C/text%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22577%22%20width%3D%2218%22%20height%3D%2212%22%20fill%3D%22url%28%23hatch%29%22%20stroke%3D%22%23B4B2A9%22%20stroke-width%3D%220.6%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22583%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87%E0%B8%9A%E0%B8%B9%E0%B8%98%20supplier%3C/text%3E%0A%3Cline%20x1%3D%2230%22%20y1%3D%22604%22%20x2%3D%2248%22%20y2%3D%22604%22%20stroke%3D%22%23EF9F27%22%20stroke-width%3D%223%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22604%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B9%80%E0%B8%AA%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%8A%E0%B8%A1%20%E0%B8%96%E0%B8%B6%E0%B8%87%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%99%E0%B8%B1%E0%B9%88%E0%B8%87%3C/text%3E%0A%3Cline%20x1%3D%2230%22%20y1%3D%22625%22%20x2%3D%2248%22%20y2%3D%22625%22%20stroke%3D%22%23D85A30%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%226%203%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22625%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87%E0%B8%9F%E0%B8%B1%E0%B8%87%E0%B8%9A%E0%B8%A3%E0%B8%A3%E0%B8%A2%E0%B8%B2%E0%B8%A2%20%E0%B8%9C%E0%B9%88%E0%B8%B2%E0%B8%99%20supplier%3C/text%3E%0A%3Cline%20x1%3D%2230%22%20y1%3D%22646%22%20x2%3D%2248%22%20y2%3D%22646%22%20stroke%3D%22%23378ADD%22%20stroke-width%3D%225%22/%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%2256%22%20y%3D%22646%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%95%E0%B8%B9%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B9%83%E0%B8%8A%E0%B9%89%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22478%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5a%20%E0%B8%9E%E0%B8%B7%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%20brief%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22499%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5b%20%E0%B8%9A%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94%20%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%84%E0%B8%B7%E0%B8%AD%E0%B9%83%E0%B8%84%E0%B8%A3%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22520%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5c%20F%26amp%3BP%20/%20Smart%20Map%20%283%C3%979%29%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22541%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5d%20Apparent%20Loss%20%2B%20%E0%B8%9D%E0%B8%A1%E0%B8%99.%20%283%C3%979%29%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22562%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5e%20WLMA%20%283%C3%979%29%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22583%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5f%20Booster%20pump%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22604%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E5g%20Mobile%20pressure%20sensor%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22262%22%20y%3D%22625%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E6a%20Leak%20Detection%20%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%88%E0%B9%88%E0%B8%B2%E0%B8%A2%20%283%C3%979%29%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22472%22%20y%3D%22478%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E6b%20%E0%B8%AB%E0%B8%B8%E0%B9%88%E0%B8%99%E0%B8%A2%E0%B8%99%E0%B8%95%E0%B9%8C%E0%B8%AB%E0%B8%B2%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%A3%E0%B8%B1%E0%B9%88%E0%B8%A7%20%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22472%22%20y%3D%22499%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E6c%20Leak%20Repair%20%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%88%E0%B9%88%E0%B8%B2%E0%B8%A2%20%283%C3%979%29%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22472%22%20y%3D%22520%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E6d%20Internal%20Seal%20/%20CP%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22472%22%20y%3D%22541%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E7i%20Asset%20%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%88%E0%B9%88%E0%B8%B2%E0%B8%A2%20%283%C3%979%29%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22472%22%20y%3D%22562%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E7ii%20Smart%20Grid%20%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%3C/text%3E%0A%3Ctext%20font-size%3D%2212%22%20font-family%3D%22IBM%20Plex%20Sans%20Thai%2CTahoma%2Csans-serif%22%20x%3D%22472%22%20y%3D%22604%22%20dominant-baseline%3D%22central%22%20style%3D%22fill%3A%232C2C2A%22%3E%E0%B8%9A%E0%B8%B9%E0%B8%98%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%B8%E0%B8%82%E0%B8%99%E0%B8%B2%E0%B8%94%20%3D%203%C3%973%3C/text%3E%0A%3C/svg%3E" width="680" height="665" alt="ผังภาพรวม 2 มิติ เวอร์ชันบูธรอบห้อง แสดงห้องกระจก ห้องใหญ่ บูธ ลานจัดแสดง เวที ที่นั่ง และเส้นทางเดิน"><span class="you" id="you2"></span></div>
+    <p class="note" id="ovn" style="margin-top:8px">แตะบนเส้นทางสีส้มเพื่อไปยืนที่จุดนั้นในมุมคนเดินเข้างาน</p>
+  </div>
+  <div class="cd info" id="info">
+    <h2>รายละเอียดบูธ</h2>
+    <p>แตะบูธในโมเดล หรือเลือกจากรายการด้านล่าง เพื่อดูหัวข้อ หน่วยงาน และขนาด</p>
+  </div>
+  <div class="cd">
+    <h2>รายการบูธตามลำดับเส้นทาง</h2>
+    <ul class="ls" id="ls"></ul>
+  </div>
+</aside>
+</main>
+
+<style>
+.ft{padding:0 max(4vw,16px) 28px}
+</style>
+<footer class="ft">
+  <p class="note">ข้อความบนบูธมาจาก brief งาน · หน่วยงานที่เขียนว่า "รอยืนยัน" ยังไม่ได้กำหนด · ชิ้นงานในลานจัดแสดง (L1–L5) เป็นตัวอย่างเพื่อดูการจัดวางเท่านั้น · ผังนี้วางห้องกระจกไว้ด้านซ้าย ซึ่งกลับด้านกับแบบสถาปัตย์จริง</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const st=document.getElementById('st');
+if(typeof THREE==='undefined'||!THREE.OrbitControls){st.textContent='โหลดโมเดล 3 มิติไม่สำเร็จ ลองเปิดหน้านี้ใหม่อีกครั้ง';}
+else{
+const CAT={t:{c:0x1D9E75,h:'#1D9E75',fg:'#ffffff',n:'จากท่อประธานสู่ท่อจ่าย'},c:{c:0xD85A30,h:'#D85A30',fg:'#ffffff',n:'ALC'},p:{c:0x7F77DD,h:'#7F77DD',fg:'#ffffff',n:'Asset Management'},a:{c:0xEF9F27,h:'#EF9F27',fg:'#412402',n:'Supplier'},k:{c:0xD4537E,h:'#D4537E',fg:'#ffffff',n:'ลานจัดแสดงอุปกรณ์และนวัตกรรม'}};
+const B=[
+{id:'5a',cat:'t',kind:'room',t:'พื้นที่ brief',s:'ฟังภาพรวมก่อนเข้าห้องใหญ่',u:'รอยืนยัน',sz:'ประมาณ 6.7 × 8.2 ม.'},
+{id:'5b',cat:'t',kind:'map',x0:-0.6,x1:0,z0:9.5,z1:16,f:'-x',t:'คุณคือใครในงานลดน้ำสูญเสีย',s:'บอร์ดบทบาทของทุกหน่วยงาน',u:'รอยืนยัน',sz:'บอร์ดยาวประมาณ 6.5 ม.'},
+{id:'5c',cat:'t',x0:0.1,x1:3,z0:6,z1:15,f:'+x',t:'F&P Management ท่อประธานและโรงสูบ',s:'Smart Map ควบคุมการสูบจ่าย',u:'ฝคจ. · ฝ่ายสถานีสูบจ่ายน้ำ'},
+{id:'5d',cat:'t',x0:0.1,x1:3,z0:15,z1:24,f:'+x',t:'Apparent Loss',s:'Flow meter ท่อประธานและท่อจ่ายน้ำ',u:'ฝมน. · บริษัทมาตรวัด'},
+{id:'5e',cat:'t',open:true,x0:7,x1:10,z0:8,z1:17,f:'+x',t:'WLMA',s:'ระบบ Water Leakage Management ของ กปน.',u:'รอยืนยัน'},
+{id:'5f',cat:'t',open:true,x0:7,x1:10,z0:17,z1:20,f:'+x',t:'Booster Pump',s:'โครงการ booster pump ท่อจ่ายน้ำ',u:'รอยืนยัน'},
+{id:'5g',cat:'t',x0:0.1,x1:3,z0:24,z1:26.9,f:'+x',t:'Mobile Pressure Sensor',s:'ตรวจแรงดันน้ำปลายทาง',u:'รอยืนยัน'},
+{id:'6a',cat:'c',x0:3,x1:12,z0:24,z1:26.9,f:'-z',t:'Leak Detection ท่อจ่าย',s:'งานแข่งขันหาท่อรั่วในท่อจ่ายน้ำ',u:'รอยืนยัน'},
+{id:'6b',cat:'c',x0:12,x1:15,z0:24,z1:26.9,f:'-z',t:'หุ่นยนต์หาท่อรั่ว',s:'Leak Detection ท่อประธาน',u:'รอยืนยัน'},
+{id:'6c',cat:'c',x0:15,x1:24,z0:24,z1:26.9,f:'-z',t:'Leak Repair ท่อจ่าย',s:'ติดตามงานซ่อม · เอกสารเบิกจ่าย P1 P2 · ท่อ PEX',u:'รอยืนยัน'},
+{id:'6d',cat:'c',x0:24,x1:27,z0:24,z1:26.9,f:'-z',t:'Leak Repair ท่อประธาน',s:'Internal Seal · Cathodic Protection',u:'รอยืนยัน'},
+{id:'L',cat:'k',kind:'zone',t:'ลานจัดแสดงอุปกรณ์และนวัตกรรม',s:'วางอุปกรณ์และนวัตกรรมบนแท่นแบบเปิดโล่ง',u:'รอยืนยัน',sz:'ประมาณ 8.7 × 6.5 ม.'},
+{id:'L1',cat:'k',kind:'ex',type:'pipe',cx:16.85,cz:16.25,t:'ท่อตัดขวางจำลองจุดรั่ว',s:'ตัวอย่างนวัตกรรม · ให้เห็นลักษณะรอยรั่วในท่อจริง',u:'รอยืนยัน',sz:'แท่นประมาณ 3.6 × 1.6 ม.'},
+{id:'L2',cat:'k',kind:'ex',type:'mic',cx:13.7,cz:14.2,t:'ชุดฟังเสียงท่อรั่ว',s:'ตัวอย่างนวัตกรรม · Ground microphone และ Correlator',u:'รอยืนยัน',sz:'แท่น 1.2 × 1.2 ม.'},
+{id:'L3',cat:'k',kind:'ex',type:'logger',cx:20,cz:14.2,t:'Noise Logger',s:'ตัวอย่างนวัตกรรม · เครื่องบันทึกเสียงท่อแบบติดตั้งค้างไว้',u:'รอยืนยัน',sz:'แท่น 1.2 × 1.2 ม.'},
+{id:'L4',cat:'k',kind:'ex',type:'drone',cx:13.7,cz:18.3,t:'โดรนและภาพดาวเทียมหาท่อรั่ว',s:'ตัวอย่างนวัตกรรม · สำรวจพื้นที่กว้างจากมุมสูง',u:'รอยืนยัน',sz:'แท่น 1.2 × 1.2 ม.'},
+{id:'L5',cat:'k',kind:'ex',type:'meter',cx:20,cz:18.3,t:'มาตรวัดน้ำอัจฉริยะ',s:'ตัวอย่างนวัตกรรม · อ่านค่าอัตโนมัติ (AMR)',u:'รอยืนยัน',sz:'แท่น 1.2 × 1.2 ม.'},
+{id:'7i',cat:'p',open:true,x0:10.17,x1:19.17,z0:8,z1:11,f:'+z',t:'Asset Management ท่อจ่าย',s:'GIS + Excel · AI ประเมินสภาพท่อ · ESRI',u:'รอยืนยัน'},
+{id:'7ii',cat:'p',open:true,x0:19.17,x1:22.17,z0:8,z1:11,f:'+z',t:'Smart Grid',s:'Asset Management ท่อประธาน',u:'รอยืนยัน'},
+{id:'S1',cat:'a',x0:19.5,x1:22.5,z0:3,z1:6,f:'+z',t:'Supplier',s:'รอยืนยันชื่อบริษัท',u:'รอยืนยัน'},
+{id:'S2',cat:'a',x0:16.5,x1:19.5,z0:3,z1:6,f:'+z',t:'Supplier',s:'รอยืนยันชื่อบริษัท',u:'รอยืนยัน'},
+{id:'S3',cat:'a',x0:13.5,x1:16.5,z0:3,z1:6,f:'+z',t:'Supplier',s:'รอยืนยันชื่อบริษัท',u:'รอยืนยัน'},
+{id:'S4',cat:'a',x0:10.5,x1:13.5,z0:3,z1:6,f:'+z',t:'Supplier',s:'รอยืนยันชื่อบริษัท',u:'รอยืนยัน'},
+{id:'S5',cat:'a',x0:7.5,x1:10.5,z0:3,z1:6,f:'+z',t:'Supplier',s:'รอยืนยันชื่อบริษัท',u:'รอยืนยัน'}
+];
+const FONT='"IBM Plex Sans Thai",system-ui,sans-serif';
+const OX=12.5,OZ=13.5;
+const DIR={'+x':[1,0,Math.PI/2],'-x':[-1,0,-Math.PI/2],'-z':[0,-1,Math.PI],'+z':[0,1,0]};
+const fig=document.getElementById('fig');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let H=2.3,STY='shell',sel=null,fly=null;
+const show={lab:true,route:true,ppl:true};
+
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(45,1,0.1,400);
+const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+fig.prepend(ren.domElement);
+const ctl=new THREE.OrbitControls(cam,ren.domElement);
+ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI/2.05;ctl.minDistance=2;ctl.maxDistance=120;
+ctl.addEventListener('start',()=>{fly=null;});
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8880,0.95));
+const dl=new THREE.DirectionalLight(0xffffff,0.5);dl.position.set(15,40,20);scene.add(dl);
+
+const mats={};
+function mat(c,o){const k=c+'_'+(o===undefined?1:o);if(!mats[k])mats[k]=new THREE.MeshLambertMaterial({color:c,transparent:o!==undefined,opacity:o===undefined?1:o});return mats[k];}
+function box(par,w,h,d,x,y,z,c,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,o));m.position.set(x,y,z);par.add(m);return m;}
+function wb(par,x0,x1,z0,z1,y0,h,c,o){return box(par,x1-x0,h,z1-z0,(x0+x1)/2-OX,y0+h/2,(z0+z1)/2-OZ,c,o);}
+function wallX(par,z,x0,x1,gaps,h,c,o){let p=x0;gaps.concat([[x1,x1]]).forEach(g=>{if(g[0]>p)wb(par,p,g[0],z-0.1,z+0.1,0,h,c,o);p=g[1];});}
+function wallZ(par,x,z0,z1,gaps,h,c,o){let p=z0;gaps.concat([[z1,z1]]).forEach(g=>{if(g[0]>p)wb(par,x-0.1,x+0.1,p,g[0],0,h,c,o);p=g[1];});}
+
+const segr=(typeof Intl!=='undefined'&&Intl.Segmenter)?new Intl.Segmenter('th',{granularity:'word'}):null;
+function words(t){return segr?Array.from(segr.segment(t),s=>s.segment):Array.from(t);}
+function wrap(g,t,maxW){const out=[];let line='';for(const w of words(t)){const test=line+w;if(line&&g.measureText(test).width>maxW){out.push(line.trim());line=w.replace(/^\s+/,'');}else line=test;}if(line.trim())out.push(line.trim());return out;}
+function planeTex(cv,w,h){const t=new THREE.CanvasTexture(cv);t.anisotropy=4;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));return m;}
+
+function poster(b,Lm,Hm,custom){
+  const k=Math.min(1,2048/(Lm*220));const W=Math.round(Lm*220*k),Hp=Math.round(Hm*220*k);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=Hp;const g=cv.getContext('2d');
+  const C=CAT[b.cat];const ink=custom?C.fg:'#13242e';const sub=custom?C.fg:'#4a5a63';
+  g.fillStyle=custom?C.h:'#ffffff';g.fillRect(0,0,W,Hp);
+  if(!custom){g.fillStyle=C.h;g.fillRect(0,0,W,Hp*0.1);}
+  else{g.fillStyle='rgba(255,255,255,0.18)';g.fillRect(0,Hp*0.86,W,Hp*0.14);}
+  const pad=W*0.06,mw=W-pad*2;let y=Hp*(custom?0.1:0.2);
+  g.textBaseline='top';g.fillStyle=custom?ink:C.h;g.font='600 '+Math.round(Hp*0.15)+'px '+FONT;g.fillText(b.id,pad,y);y+=Hp*0.2;
+  let fs=Math.round(Hp*0.12);g.font='600 '+fs+'px '+FONT;let tl=wrap(g,b.t,mw);
+  while(tl.length>2&&fs>Hp*0.07){fs-=2;g.font='600 '+fs+'px '+FONT;tl=wrap(g,b.t,mw);}
+  g.fillStyle=ink;tl.slice(0,3).forEach(l=>{g.fillText(l,pad,y);y+=fs*1.25;});
+  y+=Hp*0.02;const ss=Math.round(Hp*0.072);g.font='400 '+ss+'px '+FONT;g.fillStyle=sub;
+  wrap(g,b.s,mw).slice(0,2).forEach(l=>{g.fillText(l,pad,y);y+=ss*1.35;});
+  g.font='400 '+Math.round(Hp*0.062)+'px '+FONT;g.fillStyle=sub;g.textBaseline='middle';
+  g.fillText('หน่วยงาน: '+b.u,pad,Hp*0.93);
+  return planeTex(cv,Lm,Hm);
+}
+function sign(b,Lm,Hm){
+  const k=Math.min(1,2048/(Lm*300));const W=Math.round(Lm*300*k),Hp=Math.round(Hm*300*k);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=Hp;const g=cv.getContext('2d');
+  g.fillStyle='#ffffff';g.fillRect(0,0,W,Hp);g.fillStyle=CAT[b.cat].h;g.fillRect(0,0,Hp*0.28,Hp);
+  const txt=b.id+'  '+b.t;let fs=Math.round(Hp*0.58);g.font='600 '+fs+'px '+FONT;
+  while(g.measureText(txt).width>W*0.9-Hp*0.3&&fs>10){fs-=1;g.font='600 '+fs+'px '+FONT;}
+  g.fillStyle='#13242e';g.textBaseline='middle';g.textAlign='center';g.fillText(txt,W/2+Hp*0.14,Hp*0.54);
+  return planeTex(cv,Lm,Hm);
+}
+function label(par,text,x,y,z,s){
+  s=s||1;const cv=document.createElement('canvas'),g=cv.getContext('2d');g.font='600 44px '+FONT;
+  const w=Math.ceil(g.measureText(text).width)+36;cv.width=w;cv.height=72;
+  g.fillStyle='rgba(255,255,255,0.95)';g.fillRect(0,0,w,72);g.strokeStyle='rgba(19,36,46,0.2)';g.lineWidth=2;g.strokeRect(1,1,w-2,70);
+  g.font='600 44px '+FONT;g.fillStyle='#13242e';g.textBaseline='middle';g.fillText(text,18,38);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));
+  sp.scale.set(w/72*s,s,1);sp.position.set(x,y,z);sp.renderOrder=10;par.add(sp);return sp;
+}
+
+const stat=new THREE.Group(),labs=new THREE.Group(),route=new THREE.Group(),booths=new THREE.Group(),blabs=new THREE.Group();
+scene.add(stat,labs,route,booths,blabs);
+
+function screenTex(Lm,Hm){
+  const W=1600,Hp=Math.round(1600*Hm/Lm),cv=document.createElement('canvas');cv.width=W;cv.height=Hp;const g=cv.getContext('2d');
+  const gr=g.createLinearGradient(0,0,W,Hp);gr.addColorStop(0,'#0b3f73');gr.addColorStop(1,'#0f6e8c');g.fillStyle=gr;g.fillRect(0,0,W,Hp);
+  for(let i=0;i<4;i++){g.beginPath();const y0=Hp*(0.74+i*0.07);for(let x=0;x<=W;x+=10){const y=y0+Math.sin(x/(110+i*25)+i*1.3)*Hp*0.025;if(x===0)g.moveTo(x,y);else g.lineTo(x,y);}g.lineTo(W,Hp);g.lineTo(0,Hp);g.closePath();g.fillStyle='rgba(133,199,235,'+(0.16+i*0.07)+')';g.fill();}
+  const cx=W*0.84,cy=Hp*0.38,r=Hp*0.17;g.beginPath();g.moveTo(cx,cy-r*1.9);g.bezierCurveTo(cx+r*0.25,cy-r*1.1,cx+r,cy-r*0.45,cx+r,cy+r*0.15);g.arc(cx,cy+r*0.15,r,0,Math.PI,false);g.bezierCurveTo(cx-r,cy-r*0.45,cx-r*0.25,cy-r*1.1,cx,cy-r*1.9);g.closePath();
+  g.fillStyle='#5dcaf0';g.fill();g.beginPath();g.arc(cx-r*0.35,cy+r*0.1,r*0.22,0,Math.PI*2);g.fillStyle='rgba(255,255,255,0.55)';g.fill();
+  g.fillStyle='#ffffff';g.textBaseline='alphabetic';g.font='600 '+Math.round(Hp*0.24)+'px '+FONT;g.fillText('OPEN HOUSE',W*0.07,Hp*0.38);
+  g.font='600 '+Math.round(Hp*0.15)+'px '+FONT;g.fillText('งานลดน้ำสูญเสีย',W*0.07,Hp*0.57);
+  g.font='400 '+Math.round(Hp*0.065)+'px '+FONT;g.fillStyle='rgba(255,255,255,0.85)';g.fillText('ตามหาน้ำที่หายไป',W*0.07,Hp*0.68);
+  const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return new THREE.Mesh(new THREE.PlaneGeometry(Lm,Hm),new THREE.MeshBasicMaterial({map:t}));
+}
+function strip(par,a,b,m,dash){const w=0.35,vx=a[0]===b[0],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=dash?Math.floor(len/1.3):1;
+  for(let i=0;i<n;i++){const t0=dash?i*1.3/len:0,t1=dash?Math.min(1,(i*1.3+0.8)/len):1;const p0=[a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0],p1=[a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1];
+    const x0=Math.min(p0[0],p1[0])-(vx?w/2:0),x1=Math.max(p0[0],p1[0])+(vx?w/2:0),z0=Math.min(p0[1],p1[1])-(vx?0:w/2),z1=Math.max(p0[1],p1[1])+(vx?0:w/2);
+    const mm=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,0.03,z1-z0),m);mm.position.set((x0+x1)/2-OX,0.03,(z0+z1)/2-OZ);par.add(mm);}}
+function buildStatic(){
+  wb(stat,0,34,0,27,-0.1,0.1,0xe6e3dc);wb(stat,-9,0,0,27,-0.1,0.1,0xd6e8f3);
+  const WC=0xfbfaf5,WO=0.68,GC=0x85b7eb,GO=0.26;
+  wallX(stat,0,0,34,[[28.9,30.7]],3.4,WC,WO);
+  wallX(stat,27,0,34,[[29.2,31]],3.4,WC,WO);
+  wallZ(stat,34,0,27,[],3.4,WC,WO);
+  wallZ(stat,0,0,27,[[3,4.5]],3.4,WC,WO);
+  wallZ(stat,-9,0,27,[[12,14]],3.4,GC,GO);wallX(stat,0,-9,0,[],3.4,GC,GO);wallX(stat,27,-9,0,[[-3.83,-2]],3.4,GC,GO);
+  wb(stat,29,34,8.5,18.5,0,0.8,0x5f5e5a);wb(stat,33.7,33.9,9.4,17.6,1.3,3.4,0x2c2c2a);{const sc=screenTex(8,3.2);sc.rotation.y=-Math.PI/2;sc.position.set(33.68-OX,3,13.5-OZ);stat.add(sc);}
+  const pos=[];[26.58,25.75,24.92,24.08,23.25].forEach(x=>[10.5,11.08,11.67,12.25,12.83,14.17,14.75,15.33,15.92,16.5].forEach(z=>pos.push([x,z])));
+  const im=new THREE.InstancedMesh(new THREE.BoxGeometry(0.45,0.85,0.45),mat(0x2f7fd6),pos.length),mt=new THREE.Matrix4();
+  pos.forEach((p,i)=>{mt.makeTranslation(p[0]-OX,0.43,p[1]-OZ);im.setMatrixAt(i,mt);});stat.add(im);
+  wb(stat,7.5,23,0.1,3,0,0.03,0xd3d1c7);
+  [[8.6,1.3],[12.2,1.6],[16.8,1.1],[21.2,1.7]].forEach(p=>wb(stat,p[0]-0.6,p[0]+0.6,p[1]-0.45,p[1]+0.45,0,0.9,0xb4b2a9));
+  wb(stat,12.5,21.17,13,19.5,0,0.03,0xfbeaf0);
+  wb(stat,-7,-0.33,0.33,8.5,0,0.03,0xcfeee2);
+  wb(stat,-5.67,-1.5,0.1,0.25,0.85,1.9,0x2c2c2a);{const sc=screenTex(4,1.6);sc.position.set(-3.585-OX,1.8,0.26-OZ);stat.add(sc);}
+  [0,3.96].forEach(d=>{wb(stat,-7.75,-4.42,10.76+d,11.46+d,0,0.8,0x888780);wb(stat,-7.06,-5.11,11.88+d,12.71+d,0,0.45,0xd3d1c7);wb(stat,-7.75,-4.42,13.13+d,13.82+d,0,0.8,0x888780);});
+  label(labs,'เวที',31.5-OX,4.8,13.5-OZ,1.1);
+  label(labs,'50 ที่นั่ง',24.9-OX,2.2,18-OZ,0.9);
+  label(labs,'5a พื้นที่ brief',-3.7-OX,3.3,4.6-OZ,0.9);
+  label(labs,'โซฟานั่งพัก',-6-OX,2.3,14.3-OZ,0.9);
+  label(labs,'ทางเข้า',-2.9-OX,2.2,28.6-OZ,0.9);
+  label(labs,'ลานจัดแสดงอุปกรณ์และนวัตกรรม',16.85-OX,1.1,20.1-OZ,0.6);
+  const rm=new THREE.MeshBasicMaterial({color:0xEF9F27}),rm2=new THREE.MeshBasicMaterial({color:0xD85A30});
+  for(let i=0;i<P.length-1;i++)strip(route,P[i],P[i+1],i<N1?rm:rm2,i>=N1);
+  const end=P[P.length-1],cone=new THREE.Mesh(new THREE.ConeGeometry(0.35,0.9,16),rm2);cone.rotation.z=Math.PI/2;cone.position.set(end[0]-0.5-OX,0.1,end[1]-OZ);route.add(cone);
+}
+
+const P=[[-2.92,27.6],[-2.92,3.75],[5,3.75],[5,22],[11.25,22],[11.25,12],[22.5,12],[22.5,7],[6.5,7]],N1=6;
+const segs=[];let LEN=0;
+for(let i=0;i<P.length-1;i++){const d=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);segs.push([LEN,d,P[i],P[i+1]]);LEN+=d;}
+function at(s){s=((s%LEN)+LEN)%LEN;for(const q of segs){if(s<=q[0]+q[1]){const k=(s-q[0])/q[1];return[q[2][0]+(q[3][0]-q[2][0])*k,q[2][1]+(q[3][1]-q[2][1])*k];}}return P[P.length-1];}
+const ppl=new THREE.Group();scene.add(ppl);
+for(let i=0;i<8;i++){const d=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.24,1.6,12),mat(0x378ADD));ppl.add(d);}
+
+function geomOf(b){const D=DIR[b.f];const along=D[0]!==0;const L=along?(b.z1-b.z0):(b.x1-b.x0);const Dp=along?(b.x1-b.x0):(b.z1-b.z0);
+  let bx,bz;if(b.f==='+x'){bx=b.x0;bz=(b.z0+b.z1)/2;}else if(b.f==='-x'){bx=b.x1;bz=(b.z0+b.z1)/2;}else if(b.f==='-z'){bx=(b.x0+b.x1)/2;bz=b.z1;}else{bx=(b.x0+b.x1)/2;bz=b.z0;}
+  return{L,D:Dp,bx,bz,dx:D[0],dz:D[1],rot:D[2]};}
+
+const groups=[];
+function disposeGroup(gr){gr.traverse(o=>{if(o.geometry&&!o.isInstancedMesh)o.geometry.dispose();if(o.material&&o.material.map){o.material.map.dispose();o.material.dispose();}});while(gr.children.length)gr.remove(gr.children[0]);}
+
+function cyl(par,r,h,x,y,z,c,rx,rz){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),mat(c));m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(rz)m.rotation.z=rz;par.add(m);return m;}
+function buildEx(b){
+  const g=new THREE.Group();g.position.set(b.cx-OX,0,b.cz-OZ);g.userData.b=b;let w=1.3,h=1.6,d=1.3;
+  if(b.type==='pipe'){
+    box(g,3.6,0.15,1.6,0,0.075,0,0xffffff);box(g,3.64,0.03,1.64,0,0.16,0,0xD4537E);
+    box(g,0.3,0.45,1,-1.1,0.37,0,0x888780);box(g,0.3,0.45,1,1.1,0.37,0,0x888780);
+    cyl(g,0.45,3,0,0.95,0,0x5f7f99,0,Math.PI/2);cyl(g,0.38,3.02,0,0.95,0,0x2c4a63,0,Math.PI/2);
+    const sp=new THREE.Mesh(new THREE.ConeGeometry(0.28,0.7,16,1,true),new THREE.MeshBasicMaterial({color:0x5dcaf0,transparent:true,opacity:0.55,side:THREE.DoubleSide}));sp.position.set(0.4,1.68,0);sp.rotation.x=Math.PI;g.add(sp);
+    box(g,0.4,0.05,0.25,0.4,1.4,0,0x1a2a3a);w=3.8;h=2.2;d=1.8;
+  }else{
+    box(g,1.2,0.45,1.2,0,0.225,0,0xffffff);box(g,1.24,0.03,1.24,0,0.465,0,0xD4537E);
+    if(b.type==='mic'){box(g,0.45,0.22,0.3,-0.1,0.59,0.1,0x2c2c2a);cyl(g,0.02,0.75,0.35,0.85,-0.2,0x888780);cyl(g,0.15,0.06,0.35,0.5,-0.2,0x444441);
+      const tr=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.025,8,24,Math.PI),mat(0x2c2c2a));tr.position.set(-0.3,0.62,-0.3);g.add(tr);}
+    else if(b.type==='logger'){[[-0.25,-0.25],[0.25,-0.25],[-0.25,0.25],[0.25,0.25]].forEach(p=>{cyl(g,0.08,0.32,p[0],0.64,p[1],0x1D9E75);cyl(g,0.05,0.04,p[0],0.82,p[1],0x0F6E56);});}
+    else if(b.type==='drone'){cyl(g,0.03,0.4,0,0.68,0,0x888780);box(g,0.35,0.1,0.35,0,0.92,0,0x444441);
+      [Math.PI/4,-Math.PI/4].forEach(a=>{const arm=box(g,0.95,0.03,0.05,0,0.93,0,0x2c2c2a);arm.rotation.y=a;});
+      [[0.34,0.34],[-0.34,0.34],[0.34,-0.34],[-0.34,-0.34]].forEach(p=>cyl(g,0.16,0.012,p[0],0.97,p[1],0xd3d1c7));}
+    else{cyl(g,0.2,0.36,0,0.75,0,0xBA7517,0,Math.PI/2);cyl(g,0.07,1,0,0.75,0,0x888780,0,Math.PI/2);box(g,0.26,0.16,0.14,0,1.02,0,0xf2f2ef);
+      const sc=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.1),new THREE.MeshBasicMaterial({color:0x378ADD}));sc.position.set(0,1.02,0.072);g.add(sc);}
+  }
+  const ol=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),new THREE.LineBasicMaterial({color:0xd6127e}));ol.position.set(0,h/2,0);ol.visible=sel===b;ol.userData.ol=true;g.add(ol);g.userData.ol=ol;
+  booths.add(g);groups.push(g);label(blabs,b.id+' '+b.t,b.cx-OX,b.type==='pipe'?2.6:2.1,b.cz-OZ,0.55);
+}
+function buildBooths(){
+  disposeGroup(booths);disposeGroup(blabs);groups.length=0;
+  B.forEach(b=>{
+    if(b.kind==='room'||b.kind==='zone')return;
+    if(b.kind==='ex'){buildEx(b);return;}
+    const G=geomOf(b),g=new THREE.Group(),col=CAT[b.cat].c;
+    g.position.set(G.bx-OX,0,G.bz-OZ);g.rotation.y=G.rot;g.userData.b=b;
+    const L=G.L,D=G.D;let top=H;
+    if(b.kind==='map'){
+      box(g,L,2.5,0.15,0,1.25,0.075,col);
+      const pm=poster(b,L*0.94,1.9,false);pm.position.set(0,1.3,0.152);g.add(pm);top=2.5;
+    }else if(b.open){
+      box(g,L,0.04,D,0,0.02,D/2,col,0.3);
+      box(g,0.08,H,0.08,-L/2+0.06,H/2,D/2,0xb8bcc0);box(g,0.08,H,0.08,L/2-0.06,H/2,D/2,0xb8bcc0);
+      box(g,L-0.1,0.4,0.08,0,H-0.2,D/2,0xffffff);
+      const s1=sign(b,L-0.16,0.36);s1.position.set(0,H-0.2,D/2+0.042);g.add(s1);
+      const s2=sign(b,L-0.16,0.36);s2.rotation.y=Math.PI;s2.position.set(0,H-0.2,D/2-0.042);g.add(s2);
+      const pw=Math.min(L*0.45,2.6),ph=1.15;
+      box(g,pw+0.08,ph+0.08,0.06,0,0.6+ph/2,D/2,0x2c2c2a);box(g,0.06,0.6,0.06,-pw/3,0.3,D/2,0x2c2c2a);box(g,0.06,0.6,0.06,pw/3,0.3,D/2,0x2c2c2a);
+      const p1=poster(b,pw,ph,false);p1.position.set(0,0.6+ph/2,D/2+0.032);g.add(p1);
+      const p2=poster(b,pw,ph,false);p2.rotation.y=Math.PI;p2.position.set(0,0.6+ph/2,D/2-0.032);g.add(p2);
+      if(L>=6){[-1,1].forEach(sx=>{box(g,1.6,1,0.6,sx*(L/2-1.3),0.5,D/2,col);box(g,1.64,0.04,0.64,sx*(L/2-1.3),1.02,D/2,0xffffff);});}
+    }else if(STY==='shell'){
+      box(g,L,0.04,D,0,0.02,D/2,col,0.28);
+      box(g,L,H,0.05,0,H/2,0.025,0xf6f6f3);
+      box(g,0.05,H,D,-L/2+0.025,H/2,D/2,0xf6f6f3,0.92);box(g,0.05,H,D,L/2-0.025,H/2,D/2,0xf6f6f3,0.92);
+      box(g,0.06,H,0.06,-L/2+0.03,H/2,D-0.03,0xb8bcc0);box(g,0.06,H,0.06,L/2-0.03,H/2,D-0.03,0xb8bcc0);
+      box(g,L,0.3,0.04,0,H-0.15,D-0.02,0xffffff);
+      const sg=sign(b,L-0.08,0.28);sg.position.set(0,H-0.15,D+0.002);g.add(sg);
+      const pw=L>4?L-0.8:L-0.3,ph=Math.min(1.6,H-0.95);const pm=poster(b,pw,ph,false);pm.position.set(0,H-0.2-ph/2,0.052);g.add(pm);
+      const cw=Math.min(L-1,2.4);box(g,cw,1,0.5,0,0.5,D-0.7,col);box(g,cw+0.04,0.04,0.54,0,1.02,D-0.7,0xffffff);
+    }else{
+      box(g,L,0.08,D,0,0.04,D/2,0xf2f2ef);
+      box(g,L,H,0.25,0,H/2,0.125,col);
+      const pm=poster(b,L-0.2,H-0.35,true);pm.position.set(0,H/2+0.05,0.252);g.add(pm);
+      box(g,0.2,H,1,-L/2+0.1,H/2,0.75,col);box(g,0.2,H,1,L/2-0.1,H/2,0.75,col);
+      const sw=Math.min(L*0.6,3.2);box(g,sw,0.5,0.12,0,H+0.3,0.12,0xffffff);
+      const sg=sign(b,sw-0.04,0.46);sg.position.set(0,H+0.3,0.181);g.add(sg);top=H+0.55;
+      const cw=Math.min(L-1,2.4);box(g,cw,1,0.6,0,0.5,D-0.8,0xffffff);box(g,cw+0.02,0.22,0.62,0,0.82,D-0.8,col);
+    }
+    const ol=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(L+0.12,top+0.12,Math.max(D,0.3)+0.12)),new THREE.LineBasicMaterial({color:0xd6127e}));
+    ol.position.set(0,top/2,Math.max(D,0.3)/2);ol.visible=sel===b;ol.userData.ol=true;g.add(ol);g.userData.ol=ol;
+    booths.add(g);groups.push(g);
+    const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;label(blabs,b.id,cx-OX,top+0.9,cz-OZ,0.9);
+  });
+  blabs.visible=show.lab;
+}
+
+const V={iso:[[-14,30,36],[2,0,0]],top:[[0,62,0.1],[0,0,0]],eye:[[5-OX,1.6,4.6-OZ],[5-OX,1.3,21-OZ]],stage:[[31.5-OX,3,13.5-OZ],[6-OX,1,13.5-OZ]],glass:[[6-OX,10,26-OZ],[-4.5-OX,0.5,11-OZ]]};
+function viewOf(k){const v=V[k];const a=cam.aspect||1;if((k==='iso'||k==='top')&&a<1){const f=Math.min(1.7,0.95/a);return[[v[0][0]*f,v[0][1]*f,v[0][2]*f],v[1]];}return v;}
+function flyTo(p,t){const p1=new THREE.Vector3(p[0],p[1],p[2]),t1=new THREE.Vector3(t[0],t[1],t[2]);
+  if(reduce){cam.position.copy(p1);ctl.target.copy(t1);ctl.update();fly=null;return;}
+  fly={p0:cam.position.clone(),t0:ctl.target.clone(),p1,t1,k:0};}
+function pressView(k){document.querySelectorAll('#vw button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===k)));}
+
+function onRoute(s){s=Math.max(0,Math.min(LEN,s));for(const q of segs){if(s<=q[0]+q[1]){const k=(s-q[0])/q[1];return[q[2][0]+(q[3][0]-q[2][0])*k,q[2][1]+(q[3][1]-q[2][1])*k];}}return P[P.length-1];}
+function headingAt(s){s=Math.max(0,Math.min(LEN-0.01,s));for(const q of segs){if(s<q[0]+q[1])return Math.atan2(q[3][0]-q[2][0],q[3][1]-q[2][1]);}return 0;}
+function nearestS(x,z){let best=0,bd=1e9;for(const q of segs){const ax=q[2][0],az=q[2][1],dx=q[3][0]-ax,dz=q[3][1]-az;let t=((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz);t=Math.max(0,Math.min(1,t));const px=ax+dx*t,pz=az+dz*t,d=Math.hypot(x-px,z-pz);if(d<bd){bd=d;best=q[0]+q[1]*t;}}return[best,bd];}
+function wrapA(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;}
+const S0=0;
+let walk=false,ws=S0;const W={x:0,z:0,yaw:0},Dp={x:0,z:0,yaw:0};
+function walkPose(s){const px=s.x-OX,pz=s.z-OZ;return[[px,1.6,pz],[px+Math.sin(s.yaw)*2.5,1.45,pz+Math.cos(s.yaw)*2.5]];}
+function setS(s,face){ws=Math.max(0,Math.min(LEN,s));const p=onRoute(ws);W.x=p[0];W.z=p[1];if(face)W.yaw=Dp.yaw+wrapA(headingAt(ws+0.5)-Dp.yaw);}
+function enterWalk(s){walk=true;document.body.classList.add('walk');setS(s,false);W.yaw=headingAt(ws+0.5);Object.assign(Dp,W);const p=walkPose(W);pressView('eye');flyTo(p[0],p[1]);}
+function exitWalk(){if(!walk)return;walk=false;document.body.classList.remove('walk');}
+const tst=document.getElementById('tst');let tt=0;
+function toast(m){tst.textContent=m;tst.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tst.classList.remove('on'),1300);}
+function act(a){
+  if(!walk)return;if(fly){fly=null;}
+  if(a==='L')W.yaw+=Math.PI/6;else if(a==='R')W.yaw-=Math.PI/6;
+  else if(a==='F'){if(ws>=LEN-0.01){toast('จบเส้นทางแล้ว');return;}setS(ws+4,true);}
+  else{if(ws<=0.01){toast('อยู่ที่ทางเข้าห้องกระจกแล้ว');return;}setS(ws-0.8,true);}
+}
+const you1=document.getElementById('you1'),you2=document.getElementById('you2');
+function placeYou(){const s=Dp,ix=30+(s.x+9)*14.4,iy=50+s.z*14.4,ang=Math.atan2(Math.cos(s.yaw),Math.sin(s.yaw))*180/Math.PI;
+  you1.style.left=((ix-22)/636*100)+'%';you1.style.top=((iy-42)/405*100)+'%';
+  you2.style.left=(ix/680*100)+'%';you2.style.top=(iy/665*100)+'%';
+  you1.style.transform=you2.style.transform='rotate('+ang+'deg)';}
+
+function setView(k,instant){
+  if(k==='eye'){enterWalk(S0);return;}
+  exitWalk();pressView(k);const v=viewOf(k);
+  if(instant){cam.position.set(...v[0]);ctl.target.set(...v[1]);ctl.update();}else flyTo(v[0],v[1]);}
+function focusBooth(b){
+  exitWalk();
+  document.querySelectorAll('#vw button').forEach(x=>x.setAttribute('aria-pressed','false'));
+  if(b.kind==='room'){setView('glass');return;}
+  if(b.kind==='zone'){flyTo([16.85-OX,9,26-OZ],[16.85-OX,0.5,16.25-OZ]);return;}
+  if(b.kind==='ex'){flyTo([b.cx-OX,2.6,b.cz-4.2-OZ],[b.cx-OX,0.8,b.cz-OZ]);return;}
+  const G=geomOf(b),fx=G.bx+G.dx*G.D,fz=G.bz+G.dz*G.D,back=4+G.L*0.45+(cam.aspect<1?3:0);
+  flyTo([fx+G.dx*back-OX,3.2,fz+G.dz*back-OZ],[G.bx+G.dx*G.D*0.3-OX,1.3,G.bz+G.dz*G.D*0.3-OZ]);
+}
+
+const info=document.getElementById('info');
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function sizeOf(b){if(b.sz)return b.sz;const G=geomOf(b),L=Math.round(G.L),D=Math.round(G.D);if(b.kind==='map')return'บอร์ดยาว '+L+' ม.';return'กว้าง '+L+' ม. × ลึก '+D+' ม.'+(b.open?' · แบบเปิดโล่ง เห็นได้สองฝั่ง':'');}
+function select(b,fl){
+  sel=b;groups.forEach(g=>{g.userData.ol.visible=g.userData.b===b;});
+  const C=CAT[b.cat];
+  info.innerHTML='<span class="id" style="background:'+C.h+';color:'+C.fg+'">'+esc(b.id)+'</span><span class="zn">'+esc(C.n)+'</span>'+
+  '<h3>'+esc(b.t)+'</h3><p>'+esc(b.s)+'</p><dl><dt>หน่วยงาน</dt><dd>'+esc(b.u)+'</dd><dt>ขนาด</dt><dd>'+esc(sizeOf(b))+'</dd></dl>'+
+  '<button id="fb">ดูจุดนี้ในโมเดล</button>';
+  document.getElementById('fb').addEventListener('click',()=>{focusBooth(b);if(matchMedia('(max-width:959px)').matches)fig.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});});
+  if(fl)focusBooth(b);
+}
+const ls=document.getElementById('ls');
+ls.innerHTML=B.map((b,i)=>'<li><button data-i="'+i+'"><i style="background:'+CAT[b.cat].h+'"></i><b>'+esc(b.id)+'</b><span>'+esc(b.t)+'</span><small>'+esc(b.kind==='room'?'พื้นที่':b.kind==='zone'?'ลาน':b.kind==='ex'?'ตัวอย่าง':b.kind==='map'?'บอร์ด':(Math.round(geomOf(b).L)===9?'3×9':'3×3'))+'</small></button></li>').join('');
+ls.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const b=B[+bt.dataset.i];select(b,false);focusBooth(b);
+  if(matchMedia('(max-width:959px)').matches)fig.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});});
+
+document.getElementById('vw').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)setView(bt.dataset.v);});
+
+document.querySelectorAll('.pad button').forEach(bt=>{
+  let iv=0;const stop=()=>{clearInterval(iv);iv=0;};
+  bt.addEventListener('pointerdown',e=>{e.preventDefault();stop();act(bt.dataset.a);iv=setInterval(()=>act(bt.dataset.a),bt.dataset.a==='F'?650:bt.dataset.a==='B'?280:400);});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>bt.addEventListener(ev,stop));
+  bt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(bt.dataset.a);}});
+});
+addEventListener('keydown',e=>{if(!walk)return;const m={ArrowUp:'F',KeyW:'F',ArrowDown:'B',KeyS:'B',ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R'}[e.code];if(m){e.preventDefault();act(m);}});
+const ovi=document.getElementById('ovi'),ovn=document.getElementById('ovn');let ot=0;
+document.getElementById('ov').addEventListener('click',e=>{
+  const r=ovi.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*680,py=(e.clientY-r.top)/r.height*665,X=(px-30)/14.4-9,Z=(py-50)/14.4;
+  const ns=nearestS(X,Z);
+  if(ns[1]>3){ovn.textContent='แตะให้ใกล้เส้นทางสีส้มหรือเส้นประ';clearTimeout(ot);ot=setTimeout(()=>{ovn.textContent='แตะบนเส้นทางสีส้มเพื่อไปยืนที่จุดนั้นในมุมคนเดินเข้างาน';},2200);return;}
+  enterWalk(ns[0]);
+  if(matchMedia('(max-width:959px)').matches)fig.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+});
+
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null,last=null;
+ren.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];last=e.clientX;if(walk){fly=null;ren.domElement.setPointerCapture(e.pointerId);}});
+ren.domElement.addEventListener('pointermove',e=>{if(!walk||!down)return;const dx=e.clientX-last;last=e.clientX;W.yaw-=dx*0.006;Dp.yaw=W.yaw;});
+ren.domElement.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6){down=null;return;}down=null;
+  const r=ren.domElement.getBoundingClientRect();ptr.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ptr,cam);const hit=ray.intersectObjects(groups,true).find(h=>!h.object.userData.ol);
+  if(hit){let o=hit.object;while(o&&!o.userData.b)o=o.parent;if(o)select(o.userData.b,false);}
+});
+
+function resize(){const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+const sec=document.getElementById('sec'),fsb=document.getElementById('fsb');
+function isFull(){return document.fullscreenElement===sec||document.webkitFullscreenElement===sec||sec.classList.contains('max');}
+function updFull(){const f=isFull();fsb.textContent=f?'⤡ ย่อ':'⤢ เต็มจอ';fsb.setAttribute('aria-pressed',String(f));document.body.classList.toggle('lock',sec.classList.contains('max'));resize();}
+fsb.addEventListener('click',()=>{
+  if(sec.classList.contains('max')){sec.classList.remove('max');updFull();return;}
+  if(document.fullscreenElement||document.webkitFullscreenElement){const ex=document.exitFullscreen||document.webkitExitFullscreen;try{const p=ex.call(document);if(p&&p.catch)p.catch(()=>{});}catch(e){}return;}
+  const fallback=()=>{sec.classList.add('max');updFull();};
+  const req=sec.requestFullscreen||sec.webkitRequestFullscreen;
+  if(!req){fallback();return;}
+  try{const p=req.call(sec);if(p&&p.catch)p.catch(fallback);else setTimeout(()=>{if(!isFull())fallback();},300);}catch(e){fallback();}
+});
+document.addEventListener('fullscreenchange',updFull);document.addEventListener('webkitfullscreenchange',updFull);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sec.classList.contains('max')){sec.classList.remove('max');updFull();}});
+const ro=new ResizeObserver(resize);ro.observe(fig);
+
+function init(){
+  buildStatic();buildBooths();resize();setView('iso',true);st.remove();
+  const clk=new THREE.Clock();let s=0;
+  (function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),0.05);
+    ctl.enabled=!walk;ppl.visible=!walk;labs.visible=blabs.visible=!walk;
+    if(fly){fly.k=Math.min(1,fly.k+dt/0.7);const e=1-Math.pow(1-fly.k,3);cam.position.lerpVectors(fly.p0,fly.p1,e);ctl.target.lerpVectors(fly.t0,fly.t1,e);if(fly.k>=1)fly=null;}
+    else if(walk){const k=reduce?1:Math.min(1,dt*9);Dp.x+=(W.x-Dp.x)*k;Dp.z+=(W.z-Dp.z)*k;Dp.yaw+=(W.yaw-Dp.yaw)*k;const p=walkPose(Dp);cam.position.set(...p[0]);ctl.target.set(...p[1]);}
+    if(walk)placeYou();
+    if(show.ppl&&!reduce){s+=dt*2.6;}
+    ppl.children.forEach((d,i)=>{const p=at(s-i*0.8);d.position.set(p[0]-OX+(i%2?0.32:-0.32),0.8,p[1]-OZ);});
+    ctl.update();ren.render(scene,cam);})();
+}
+const fl=document.fonts?Promise.all([document.fonts.load('600 40px "IBM Plex Sans Thai"'),document.fonts.load('400 40px "IBM Plex Sans Thai"')]):Promise.resolve();
+Promise.race([fl,new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(init);
+}
+}
+</script>
+</body>
+</html>
